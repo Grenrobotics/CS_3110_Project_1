@@ -112,8 +112,8 @@ class Elevator:
         if target not in self.requests:
             self.requests.append(target)
 
-        # If not already moving, start the next queued request.
-        if self.state in {ElevatorState.IDLE, ElevatorState.DOOR_CLOSED}:
+        # Don't start moving until the doors close for the first time 
+        if self.state == ElevatorState.DOOR_CLOSED:
             self.target_floor = self.requests.pop(0) if self.requests else None
             if self.target_floor is not None:
                 self.direction = "up" if self.target_floor > self.current_floor else "down"
@@ -138,7 +138,7 @@ class Elevator:
 
     def open_door(self):
         """Handle the `open_door` input."""
-        if self.state != ElevatorState.ARRIVED_AT_DESTINATION:
+        if self.state not in  {ElevatorState.ARRIVED_AT_DESTINATION, ElevatorState.IDLE}:
             raise InvalidTransitionError(f"open_door is only valid from Arrived_at_Destination, not {self.state.value}.")
         return self._set_state(ElevatorState.DOOR_OPEN)
 
